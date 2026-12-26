@@ -1,3 +1,4 @@
+
 const CONFIG = {
   LOCATOR_INBOUND_DID: "+13079999030",
   VOICEMAIL_DID: "+13079999080",
@@ -99,7 +100,7 @@ function getStateStub(env) {
 
 async function doGet(env, key) {
   const stub = getStateStub(env);
-  const res = await stub.fetch(`https://do.internal{encodeURIComponent(key)}`);
+  const res = await stub.fetch("https://do.internal/get?key=" + encodeURIComponent(key));
   if (!res.ok) return null;
   const data = await res.json();
   if (!data.found || !data.value) return null;
@@ -112,7 +113,7 @@ async function doGet(env, key) {
 
 async function doPut(env, key, value, ttlSec = 300) {
   const stub = getStateStub(env);
-  await stub.fetch("https://do.internal", {
+  await stub.fetch("https://do.internal/put", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key, value, ttlSec }),
@@ -121,7 +122,7 @@ async function doPut(env, key, value, ttlSec = 300) {
 
 async function doDelete(env, key) {
   const stub = getStateStub(env);
-  await stub.fetch("https://do.internal", {
+  await stub.fetch("https://do.internal/delete", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key }),
@@ -164,7 +165,7 @@ export default {
           });
         }
         const stub = getStateStub(env);
-        return await stub.fetch(`https://do.internal{encodeURIComponent(parentSid)}`);
+        return await stub.fetch("https://do.internal/session?parentSid=" + encodeURIComponent(parentSid));
       }
 
       if (request.method !== "POST") {
